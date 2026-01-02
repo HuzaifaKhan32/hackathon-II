@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -17,6 +18,10 @@ export default function Sidebar() {
   }, []);
 
   const isActive = (path: string) => pathname === path;
+
+  const displayName = user?.name || user?.email?.split('@')[0] || "Guest User";
+  const displayEmail = user?.email || "guest@example.com";
+  const userInitials = displayName.substring(0, 2).toUpperCase();
 
   return (
     <aside className="hidden lg:flex flex-col w-[280px] h-full bg-[#15121e] dark:bg-[#15121e] bg-slate-50 border-r border-white/5 dark:border-white/5 border-slate-200 relative z-20 shrink-0 transition-colors duration-300">
@@ -37,40 +42,6 @@ export default function Sidebar() {
           <span className="text-xs text-primary font-medium tracking-widest uppercase mt-1">
             Pro
           </span>
-        </div>
-      </div>
-
-      {/* User Profile Widget */}
-      <div className="px-6 mb-8">
-        <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/5 group cursor-pointer hover:bg-white/80 dark:hover:bg-white/10 transition-colors">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-primary to-secondary animate-pulse opacity-70"></div>
-            <div
-              className="bg-center bg-no-repeat bg-cover rounded-full size-10 relative border-2 border-white dark:border-[#151022]"
-              style={{ backgroundImage: user?.picture ? `url(${user.picture})` : 'none' }}
-            >
-              {!user?.picture && (
-                <span className="flex items-center justify-center h-full w-full text-xs font-bold text-slate-700 dark:text-white bg-slate-200 dark:bg-transparent rounded-full">
-                  {user?.name
-                    ? user.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .toUpperCase()
-                    : "GU"}
-                </span>
-              )}
-            </div>
-            <div className="absolute bottom-0 right-0 size-3 bg-green-500 border-2 border-white dark:border-[#151022] rounded-full"></div>
-          </div>
-          <div className="flex flex-col overflow-hidden">
-            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-              {user?.name || "Guest User"}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-gray-400 truncate">
-              {user?.email || "guest@example.com"}
-            </p>
-          </div>
         </div>
       </div>
 
@@ -169,29 +140,58 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Footer Tools */}
-        <div className="flex items-center justify-between pt-2">
-          <button 
-            onClick={logout}
-            className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]">
-              logout
-            </span>
-            Logout
-          </button>
-          
-          <div className="flex items-center bg-slate-200 dark:bg-black/40 rounded-full p-1 border border-slate-300 dark:border-white/5">
-            <button 
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="size-6 rounded-full bg-white dark:bg-white/10 flex items-center justify-center text-slate-700 dark:text-white shadow-sm hover:scale-110 transition-transform"
-            >
-              <span className="material-symbols-outlined text-[14px]">
-                {mounted && theme === "dark" ? "light_mode" : "dark_mode"}
-              </span>
-            </button>
-          </div>
-        </div>
+        {/* User Profile & Actions */}
+        <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="flex flex-col gap-3 pt-2"
+        >
+            <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/50 dark:bg-white/5 border border-slate-200 dark:border-white/5 group hover:bg-white/80 dark:hover:bg-white/10 transition-colors">
+                <div className="relative">
+                    <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-primary to-secondary animate-pulse opacity-70"></div>
+                    <div
+                        className="bg-center bg-no-repeat bg-cover rounded-full size-10 relative border-2 border-white dark:border-[#151022] flex items-center justify-center bg-slate-200 dark:bg-transparent"
+                        style={user?.picture ? { backgroundImage: `url(${user.picture})` } : {}}
+                    >
+                        {!user?.picture && (
+                            <span className="text-xs font-bold text-slate-700 dark:text-white">
+                                {userInitials}
+                            </span>
+                        )}
+                    </div>
+                </div>
+                <div className="flex flex-col overflow-hidden">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                        {displayName}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-gray-400 truncate">
+                        {displayEmail}
+                    </p>
+                </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+                <button 
+                    onClick={logout}
+                    className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors px-2"
+                >
+                    <span className="material-symbols-outlined text-[18px]">
+                        logout
+                    </span>
+                    Logout
+                </button>
+                
+                <button 
+                    onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                    className="size-8 rounded-full bg-slate-200 dark:bg-white/10 flex items-center justify-center text-slate-700 dark:text-white shadow-sm hover:scale-110 transition-transform"
+                >
+                    <span className="material-symbols-outlined text-[16px]">
+                        {mounted && theme === "dark" ? "light_mode" : "dark_mode"}
+                    </span>
+                </button>
+            </div>
+        </motion.div>
       </div>
     </aside>
   );
